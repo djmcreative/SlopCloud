@@ -62,6 +62,7 @@
     return tracks.length ? { ...a, tracks, cover: a.cover || tracks[0].cover } : null;
   })();
   const albumIds = new Set(album ? album.tracks.map(s => s.id) : []);
+  const albumShare = album && { title: album.title, artist: ARTIST, cover: album.cover, file: album.file || '', isAlbum: true };
   function albumTotal() {
     const sum = album.tracks.reduce((t, s) => t + (durOf(s) || 0), 0);
     return `${plural(album.tracks.length, 'song')}${sum ? ` · ${Math.round(sum / 60)} min` : ''}`;
@@ -145,6 +146,7 @@
             <h2 class="album-title">${esc(album.title)}</h2>
             ${album.subtitle ? `<div class="album-sub">${esc(album.subtitle)}</div>` : ''}
             <div class="album-total" id="album-total">${albumTotal()}</div>
+            <button class="album-share" data-share-album>${I('share')}<span>Share album</span></button>
           </div>
         </div>
         <ol class="songs album-tracks">${album.tracks.map((s, k) => row(s, k + 1)).join('')}</ol>
@@ -570,7 +572,7 @@
 
   // ---------- Share ----------
   const baseUrl = () => location.href.split('#')[0];
-  const songLink = s => `${baseUrl()}#/song/${encodeURIComponent(s.id)}`;
+  const songLink = s => s.isAlbum ? `${baseUrl()}#/album/${encodeURIComponent(album.id)}` : `${baseUrl()}#/song/${encodeURIComponent(s.id)}`;
   const fileLink = s => new URL(s.file, baseUrl()).href;
 
   async function copy(text, msg) {
@@ -593,9 +595,11 @@
     const item = (act, icon, title, sub) => `<button data-sheet-action="${act}"><span class="ico">${I(icon)}</span><span><b>${title}</b><small>${sub}</small></span></button>`;
     $('#sheet-items').innerHTML =
       (navigator.share ? item('native', 'share', 'Share…', 'Send it in a text, DM or story') : '') +
-      item('song', 'link', 'Copy song link', 'Opens this song on SlopCloud') +
-      item('file', 'note', 'Copy audio link', 'Direct audio file: plays in VLC, Discord, iMessage and any player') +
-      item('open', 'external', 'Open in another player', 'Opens the audio file directly');
+      (s.isAlbum ? item('song', 'link', 'Copy album link', 'Opens the album on SlopCloud') : item('song', 'link', 'Copy song link', 'Opens this song on SlopCloud')) +
+      (s.file ? (s.isAlbum
+        ? item('file', 'note', 'Copy full album audio link', 'The whole album as one audio file: plays straight through in VLC, Discord, iMessage and any player')
+        : item('file', 'note', 'Copy audio link', 'Direct audio file: plays in VLC, Discord, iMessage and any player')) +
+        item('open', 'external', 'Open in another player', 'Opens the audio file directly') : '');
     sheet.classList.add('open');
     sheet.setAttribute('aria-hidden', 'false');
   }
@@ -606,17 +610,18 @@
     closeSheet();
     if (!s) return;
     if (act === 'song') copy(songLink(s), 'Song link copied');
-    else if (act === 'file') copy(fileLink(s), 'Audio link copied');
+    else if (act === 'file') copy(fileLink(s), s.isAlbum ? 'Full album audio link copied' : 'Audio link copied');
     else if (act === 'open') window.open(fileLink(s), '_blank', 'noopener');
-    else if (act === 'native') { try { await navigator.share({ title: `${s.title} by ${s.artist}`, text: `Listen to ${s.title} on SlopCloud`, url: songLink(s) }); } catch { /* cancelled */ } }
+    else if (act === 'native') { try { await navigator.share({ title: `${s.title} by ${s.artist}`, text: `Listen to ${s.isAlbum ? 'the album ' : ''}${s.title} on SlopCloud`, url: songLink(s) }); } catch { /* cancelled */ } }
   }
 
   // ---------- Clicks ----------
   document.addEventListener('click', e => {
-    const el = e.target.closest('[data-share],[data-share-current],[data-toggle-id],[data-play-all],[data-shuffle],[data-repeat],[data-toggle],[data-next],[data-prev],[data-np-open],[data-np-close],[data-sheet-close],[data-sheet-action],[data-play-id],[data-album-play],[data-open-album],.song');
+    const el = e.target.closest('[data-share],[data-share-current],[data-toggle-id],[data-play-all],[data-shuffle],[data-repeat],[data-toggle],[data-next],[data-prev],[data-np-open],[data-np-close],[data-sheet-close],[data-sheet-action],[data-play-id],[data-album-play],[data-share-album],[data-open-album],.song');
     if (!el) return;
     const d = el.dataset;
     if ('share' in d) return openShare(byId.get(d.share));
+    if ('shareAlbum' in d) return openShare(albumShare);
     if ('shareCurrent' in d) return P.track && openShare(P.track);
     if ('toggleId' in d) { const s = byId.get(d.toggleId); return P.track === s ? togglePlay() : playSong(s.i); }
     if ('albumPlay' in d) return albumIds.has(P.track?.id) ? togglePlay() : playSong(album.tracks[0].i);

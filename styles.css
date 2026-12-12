@@ -277,6 +277,9 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border: 0; bord
 .album-card .fab { position: absolute; right: 12px; bottom: 12px; z-index: 2; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); transition: transform .12s; }
 .album-card .fab:active { transform: scale(.9); }
 .album-card .fab .ic { width: 26px; height: 26px; }
+.album-share { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 9px 16px 9px 12px; border-radius: 999px; background: var(--surface-2); color: var(--text); font-weight: 600; font-size: 14px; transition: transform .12s; }
+.album-share .ic { width: 18px; height: 18px; color: var(--accent); }
+.album-share:active { transform: scale(.95); }
 .album-open { color: var(--accent); font-weight: 700; font-size: 14px; margin-top: 10px; }
 .back { display: inline-flex; align-items: center; gap: 4px; margin-left: -8px; padding: 8px 12px 8px 4px; border-radius: 999px; color: var(--text); font-weight: 600; font-size: 15px; }
 .back .ic { width: 24px; height: 24px; }

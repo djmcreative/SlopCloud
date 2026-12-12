@@ -12,7 +12,8 @@
 
    ALBUMS: give songs  album: "<album id>"  and list them in
    track order. An album with  featured: true  is shown at the
-   top of the site instead of the featured songs.
+   top of the site instead of the featured songs. Its optional
+   file is one MP3 of the whole album, for the album audio link.
    ========================================================== */
 
 window.SLOPCLOUD = {
@@ -23,7 +24,7 @@ window.SLOPCLOUD = {
 
   // ---------------- Albums ----------------
   albums: [
-    { id: "slopmas", title: "Slopmas", subtitle: "A Sloppy Joes Christmas Album", cover: "music/covers/slopmas.jpg", featured: true },
+    { id: "slopmas", title: "Slopmas", subtitle: "A Sloppy Joes Christmas Album", cover: "music/covers/slopmas.jpg", file: "music/songs/slopmas-full-album.mp3", featured: true },
   ],
 
   // ---------------- Songs (newest first) ----------------
