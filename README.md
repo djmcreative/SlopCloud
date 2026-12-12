@@ -19,6 +19,7 @@ Every song has share links: one opens the song on SlopCloud, and one points stra
 - `new: true` features a song at the top. Keep it on 3 songs; the first one gets the big card.
 - `id` is what share links use (`…/#/song/new-song`). Don't change it after people have shared a link.
 - Song lengths are read from the files automatically.
+- After changing `music.js`, `app.js` or `styles.css`, bump the `?v=` tag on their links in `index.html` so browsers load the new version.
 
 The original WAVs and full-size art are in `new-songs/`. `.gitignore` keeps that folder off GitHub.
 
