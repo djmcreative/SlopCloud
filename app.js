@@ -33,6 +33,7 @@
     note: S('<path d="M9 18V5.5l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/>'),
     up: S('<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>'),
     chat: S('<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l.9-4.4A8 8 0 1 1 20 12z"/>'),
+    back: S('<path d="M15 5.5 8.5 12l6.5 6.5"/>'),
     pen: S('<path d="M4 20h4L19.3 8.7a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 7.5 3 3"/>'),
   };
   const I = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
@@ -119,23 +120,44 @@
   const view = $('#view');
   const brandBar = () => `<header class="top"><a class="brand" href="#/"><img src="brand/logo.png" alt="SlopCloud" width="434" height="76"></a></header>`;
 
+  const row = (s, num) => `
+      <li class="song" data-i="${s.i}" data-id="${s.id}">
+        <span class="num">${num}</span>${EQ}
+        ${cover(s, 'sm')}
+        <div class="meta">
+          <div class="t">${esc(s.title)}</div>
+          <div class="s" data-dur="${s.id}">${durOf(s) != null ? fmt(durOf(s)) : ''}</div>
+        </div>
+        <button class="icon-btn" data-share="${s.id}" aria-label="Share ${esc(s.title)}">${I('share')}</button>
+      </li>`;
+
+  function albumView() {
+    return `
+      <header class="top album-top"><a class="back" href="#/" aria-label="Back to songs">${I('back')}<span>Songs</span></a></header>
+      <section class="album album-page">
+        <div class="album-head">
+          <div class="art">
+            ${cover(album, 'full')}
+            <button class="fab" data-album-play aria-label="Play ${esc(album.title)}">${I('play')}</button>
+          </div>
+          <div class="album-info">
+            <div class="kicker">Album</div>
+            <h2 class="album-title">${esc(album.title)}</h2>
+            ${album.subtitle ? `<div class="album-sub">${esc(album.subtitle)}</div>` : ''}
+            <div class="album-total" id="album-total">${albumTotal()}</div>
+          </div>
+        </div>
+        <ol class="songs album-tracks">${album.tracks.map((s, k) => row(s, k + 1)).join('')}</ol>
+      </section>`;
+  }
+
   function songsView() {
     const featured = album ? [] : newReleases;
     const featuredIds = album ? albumIds : new Set(newReleases.map(s => s.id));
     const rest = songs.filter(s => !featuredIds.has(s.id));
-    const row = (s, num) => `
-        <li class="song" data-i="${s.i}" data-id="${s.id}">
-          <span class="num">${num}</span>${EQ}
-          ${cover(s, 'sm')}
-          <div class="meta">
-            <div class="t">${esc(s.title)}</div>
-            <div class="s" data-dur="${s.id}">${durOf(s) != null ? fmt(durOf(s)) : ''}</div>
-          </div>
-          <button class="icon-btn" data-share="${s.id}" aria-label="Share ${esc(s.title)}">${I('share')}</button>
-        </li>`;
-    const albumSection = () => `
+    const albumCard = () => `
       <section class="album">
-        <div class="album-head">
+        <article class="album-card" data-open-album>
           <div class="art">
             ${cover(album, 'full')}
             <button class="fab" data-album-play aria-label="Play ${esc(album.title)}">${I('play')}</button>
@@ -145,9 +167,9 @@
             <h2 class="album-title">${esc(album.title)}</h2>
             ${album.subtitle ? `<div class="album-sub">${esc(album.subtitle)}</div>` : ''}
             <div class="album-total" id="album-total">${albumTotal()}</div>
+            <div class="album-open">See all songs ›</div>
           </div>
-        </div>
-        <ol class="songs album-tracks">${album.tracks.map((s, k) => row(s, k + 1)).join('')}</ol>
+        </article>
       </section>
       ${rest.length ? '<h3 class="list-head">More songs</h3>' : ''}`;
     const releaseCard = (s, n) => `
@@ -163,7 +185,7 @@
       </article>`;
     return `
       ${brandBar()}
-      ${album ? albumSection() : ''}
+      ${album ? albumCard() : ''}
       ${featured.length ? `<section class="releases">${featured.map(releaseCard).join('')}</section>` : ''}
       <ol class="songs">${rest.map(s => row(s, s.n ?? s.i + 1)).join('')}
       </ol>`;
@@ -353,13 +375,14 @@
       if (s) { setTimeout(() => { if (P.track !== s) playSong(s.i); openNP(); }, 50); }
       else toast('That song isn\'t here anymore');
     }
-    if (page !== 'board') page = 'songs';
+    if (page === 'album' && !(album && decodeURIComponent(parts[1] || '') === album.id)) { history.replaceState(null, '', '#/'); page = 'songs'; }
+    if (page !== 'board' && page !== 'album') page = 'songs';
 
     currentPage = page;
-    view.innerHTML = page === 'board' ? boardView() : songsView();
+    view.innerHTML = page === 'board' ? boardView() : page === 'album' ? albumView() : songsView();
     view.dataset.page = page;
-    $$('#tabbar a').forEach(a => a.classList.toggle('active', a.dataset.tab === page));
-    view.scrollTop = scrollPos[page] || 0;
+    $$('#tabbar a').forEach(a => a.classList.toggle('active', a.dataset.tab === (page === 'album' ? 'songs' : page)));
+    view.scrollTop = page === 'album' ? 0 : (scrollPos[page] || 0);
 
     clearInterval(boardTimer);
     if (page === 'board') {
@@ -590,13 +613,14 @@
 
   // ---------- Clicks ----------
   document.addEventListener('click', e => {
-    const el = e.target.closest('[data-share],[data-share-current],[data-toggle-id],[data-play-all],[data-shuffle],[data-repeat],[data-toggle],[data-next],[data-prev],[data-np-open],[data-np-close],[data-sheet-close],[data-sheet-action],[data-play-id],[data-album-play],.song');
+    const el = e.target.closest('[data-share],[data-share-current],[data-toggle-id],[data-play-all],[data-shuffle],[data-repeat],[data-toggle],[data-next],[data-prev],[data-np-open],[data-np-close],[data-sheet-close],[data-sheet-action],[data-play-id],[data-album-play],[data-open-album],.song');
     if (!el) return;
     const d = el.dataset;
     if ('share' in d) return openShare(byId.get(d.share));
     if ('shareCurrent' in d) return P.track && openShare(P.track);
     if ('toggleId' in d) { const s = byId.get(d.toggleId); return P.track === s ? togglePlay() : playSong(s.i); }
     if ('albumPlay' in d) return albumIds.has(P.track?.id) ? togglePlay() : playSong(album.tracks[0].i);
+    if ('openAlbum' in d) { location.hash = `#/album/${encodeURIComponent(album.id)}`; return; }
     if ('playAll' in d) return playSong(P.shuffle ? null : 0);
     if ('shuffle' in d) return setShuffle(!P.shuffle);
     if ('repeat' in d) return cycleRepeat();

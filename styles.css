@@ -270,7 +270,17 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border: 0; bord
 
 /* ============ Featured album ============ */
 .album { padding: 8px 20px 0; }
-.album-head .art { position: relative; }
+.album-head .art, .album-card .art { position: relative; }
+.album-card { cursor: pointer; }
+.album-card .cover { box-shadow: 0 18px 50px rgba(0, 0, 0, .45); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.album-card:active .cover { transform: scale(.98); }
+.album-card .fab { position: absolute; right: 12px; bottom: 12px; z-index: 2; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); transition: transform .12s; }
+.album-card .fab:active { transform: scale(.9); }
+.album-card .fab .ic { width: 26px; height: 26px; }
+.album-open { color: var(--accent); font-weight: 700; font-size: 14px; margin-top: 10px; }
+.back { display: inline-flex; align-items: center; gap: 4px; margin-left: -8px; padding: 8px 12px 8px 4px; border-radius: 999px; color: var(--text); font-weight: 600; font-size: 15px; }
+.back .ic { width: 24px; height: 24px; }
+.back:active { background: var(--surface); }
 .album-head .cover { box-shadow: 0 18px 50px rgba(0, 0, 0, .45); }
 .album-head .fab { position: absolute; right: 12px; bottom: 12px; z-index: 2; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); transition: transform .12s; }
 .album-head .fab:active { transform: scale(.9); }
@@ -284,7 +294,7 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border: 0; bord
 .list-head { font-family: var(--display); font-weight: 800; font-size: 20px; letter-spacing: -.01em; padding: 0 20px; margin-top: 28px; }
 .list-head + .songs { margin-top: 8px; }
 @media (min-width: 720px) {
-  .album-head { display: grid; grid-template-columns: 280px 1fr; gap: 24px; align-items: end; }
+  .album-head, .album-card { display: grid; grid-template-columns: 280px 1fr; gap: 24px; align-items: end; }
   .album-info { margin-top: 0; }
   .album-title { font-size: 40px; }
 }
