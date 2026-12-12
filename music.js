@@ -9,6 +9,10 @@
    the first one gets the big card.
 
    A song with file: "" is hidden until you add its audio.
+
+   ALBUMS: give songs  album: "<album id>"  and list them in
+   track order. An album with  featured: true  is shown at the
+   top of the site instead of the featured songs.
    ========================================================== */
 
 window.SLOPCLOUD = {
@@ -17,13 +21,30 @@ window.SLOPCLOUD = {
   // Cover used when a song doesn't have its own
   cover: "music/covers/default.svg",
 
+  // ---------------- Albums ----------------
+  albums: [
+    { id: "slopmas", title: "Slopmas", subtitle: "A Sloppy Joes Christmas Album", cover: "music/covers/slopmas.jpg", featured: true },
+  ],
+
   // ---------------- Songs (newest first) ----------------
   // id is used in share links. Keep it the same if you rename a song,
   // so links people already shared keep working.
   songs: [
-    { n: 17, id: "his-pants-are-full",     title: "His Pants Are Full",      file: "music/songs/17-his-pants-are-full.mp3",     cover: "music/covers/his-pants-are-full.jpg", new: true },
-    { n: 16, id: "deaning-pains-i",        title: "Deaning Pains I",         file: "music/songs/16-deaning-pains-i.mp3",        cover: "music/covers/deaning-pains-i.jpg", new: true },
-    { n: 15, id: "deaner-man",             title: "Deaner Man",              file: "music/songs/15-deaner-man.mp3",             cover: "music/covers/deaner-man.jpg", new: true },
+    // Slopmas (album, in track order)
+    { n: 18, id: "slopmas-intro", title: "Intro", file: "music/songs/18-slopmas-intro.mp3", cover: "music/covers/slopmas.jpg", album: "slopmas" },
+    { n: 19, id: "youre-a-poopy-one-mr-ump", title: "You're a Poopy One Mr. Ump", file: "music/songs/19-youre-a-poopy-one-mr-ump.mp3", cover: "music/covers/slopmas.jpg", album: "slopmas" },
+    { n: 20, id: "chris-k-got-ran-over-by-a-deaner", title: "Chris K Got Ran Over By A Deaner", file: "music/songs/20-chris-k-got-ran-over-by-a-deaner.mp3", cover: "music/covers/slopmas.jpg", album: "slopmas" },
+    { n: 21, id: "sloppy-santa", title: "Sloppy Santa", file: "music/songs/21-sloppy-santa.mp3", cover: "music/covers/slopmas.jpg", album: "slopmas" },
+    { n: 22, id: "slopnuts", title: "SlopNuts", file: "music/songs/22-slopnuts.mp3", cover: "music/covers/slopmas.jpg", album: "slopmas" },
+    { n: 23, id: "slopmas-interlude", title: "Interlude", file: "music/songs/23-slopmas-interlude.mp3", cover: "music/covers/slopmas.jpg", album: "slopmas" },
+    { n: 24, id: "christmas-cleats", title: "Christmas Cleats", file: "music/songs/24-christmas-cleats.mp3", cover: "music/covers/slopmas.jpg", album: "slopmas" },
+    { n: 25, id: "hit-yourself-a-sloppy-little-deaner", title: "Hit Yourself A Sloppy Little Deaner", file: "music/songs/25-hit-yourself-a-sloppy-little-deaner.mp3", cover: "music/covers/slopmas.jpg", album: "slopmas" },
+    { n: 26, id: "most-sloppiest-time-of-the-year", title: "It's the Most Sloppiest Time of the Year", file: "music/songs/26-most-sloppiest-time-of-the-year.mp3", cover: "music/covers/slopmas.jpg", album: "slopmas" },
+    { n: 27, id: "slopmas-outro", title: "Outro", file: "music/songs/27-slopmas-outro.mp3", cover: "music/covers/slopmas.jpg", album: "slopmas" },
+
+    { n: 17, id: "his-pants-are-full",     title: "His Pants Are Full",      file: "music/songs/17-his-pants-are-full.mp3",     cover: "music/covers/his-pants-are-full.jpg" },
+    { n: 16, id: "deaning-pains-i",        title: "Deaning Pains I",         file: "music/songs/16-deaning-pains-i.mp3",        cover: "music/covers/deaning-pains-i.jpg" },
+    { n: 15, id: "deaner-man",             title: "Deaner Man",              file: "music/songs/15-deaner-man.mp3",             cover: "music/covers/deaner-man.jpg" },
     { n: 14, id: "joes-in-paris",          title: "Joe's In Paris",          file: "music/songs/14-joes-in-paris.mp3",          cover: "music/covers/joes-in-paris.jpg" },
     { n: 13, id: "hes-a-daddy-i-can-tell", title: "He's A Daddy I Can Tell", file: "music/songs/13-hes-a-daddy-i-can-tell.mp3", cover: "music/covers/hes-a-daddy-i-can-tell.jpg" },
     { n: 12, id: "poopular-raw",           title: "Poopular (RAW)",          file: "music/songs/12-poopular-raw.mp3",           cover: "music/covers/poopular.jpg" },

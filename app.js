@@ -53,6 +53,19 @@
   const newReleases = (flagged.length ? flagged : songs).slice(0, 3);
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
+  // Featured album: shown at the top instead of the featured songs
+  const album = (() => {
+    const a = (DATA.albums || []).find(a => a.featured);
+    if (!a) return null;
+    const tracks = songs.filter(s => s.album === a.id);
+    return tracks.length ? { ...a, tracks, cover: a.cover || tracks[0].cover } : null;
+  })();
+  const albumIds = new Set(album ? album.tracks.map(s => s.id) : []);
+  function albumTotal() {
+    const sum = album.tracks.reduce((t, s) => t + (durOf(s) || 0), 0);
+    return `${plural(album.tracks.length, 'song')}${sum ? ` · ${Math.round(sum / 60)} min` : ''}`;
+  }
+
   // ---------- Durations (read from the files once, cached) ----------
   const durCache = store.get('dur', {});
   const durOf = s => s.duration ?? durCache[s.file];
@@ -84,6 +97,8 @@
     $$('[data-dur]').forEach(el => { const s = byId.get(el.dataset.dur); if (s && durOf(s) != null) el.textContent = fmt(durOf(s)); });
     const tot = $('#total');
     if (tot) tot.textContent = totalText();
+    const at = $('#album-total');
+    if (at && album) at.textContent = albumTotal();
   }
 
   // ---------- Covers ----------
@@ -105,8 +120,36 @@
   const brandBar = () => `<header class="top"><a class="brand" href="#/"><img src="brand/logo.png" alt="SlopCloud" width="434" height="76"></a></header>`;
 
   function songsView() {
-    const featuredIds = new Set(newReleases.map(s => s.id));
+    const featured = album ? [] : newReleases;
+    const featuredIds = album ? albumIds : new Set(newReleases.map(s => s.id));
     const rest = songs.filter(s => !featuredIds.has(s.id));
+    const row = (s, num) => `
+        <li class="song" data-i="${s.i}" data-id="${s.id}">
+          <span class="num">${num}</span>${EQ}
+          ${cover(s, 'sm')}
+          <div class="meta">
+            <div class="t">${esc(s.title)}</div>
+            <div class="s" data-dur="${s.id}">${durOf(s) != null ? fmt(durOf(s)) : ''}</div>
+          </div>
+          <button class="icon-btn" data-share="${s.id}" aria-label="Share ${esc(s.title)}">${I('share')}</button>
+        </li>`;
+    const albumSection = () => `
+      <section class="album">
+        <div class="album-head">
+          <div class="art">
+            ${cover(album, 'full')}
+            <button class="fab" data-album-play aria-label="Play ${esc(album.title)}">${I('play')}</button>
+          </div>
+          <div class="album-info">
+            <div class="kicker">New album</div>
+            <h2 class="album-title">${esc(album.title)}</h2>
+            ${album.subtitle ? `<div class="album-sub">${esc(album.subtitle)}</div>` : ''}
+            <div class="album-total" id="album-total">${albumTotal()}</div>
+          </div>
+        </div>
+        <ol class="songs album-tracks">${album.tracks.map((s, k) => row(s, k + 1)).join('')}</ol>
+      </section>
+      ${rest.length ? '<h3 class="list-head">More songs</h3>' : ''}`;
     const releaseCard = (s, n) => `
       <article class="release" data-play-id="${s.id}" data-id="${s.id}">
         <div class="art">
@@ -120,17 +163,9 @@
       </article>`;
     return `
       ${brandBar()}
-      ${newReleases.length ? `<section class="releases">${newReleases.map(releaseCard).join('')}</section>` : ''}
-      <ol class="songs">${rest.map(s => `
-        <li class="song" data-i="${s.i}" data-id="${s.id}">
-          <span class="num">${s.n ?? s.i + 1}</span>${EQ}
-          ${cover(s, 'sm')}
-          <div class="meta">
-            <div class="t">${esc(s.title)}</div>
-            <div class="s" data-dur="${s.id}">${durOf(s) != null ? fmt(durOf(s)) : ''}</div>
-          </div>
-          <button class="icon-btn" data-share="${s.id}" aria-label="Share ${esc(s.title)}">${I('share')}</button>
-        </li>`).join('')}
+      ${album ? albumSection() : ''}
+      ${featured.length ? `<section class="releases">${featured.map(releaseCard).join('')}</section>` : ''}
+      <ol class="songs">${rest.map(s => row(s, s.n ?? s.i + 1)).join('')}
       </ol>`;
   }
 
@@ -433,6 +468,7 @@
     document.body.classList.toggle('paused', !playing);
     $$('[data-role="playpause"]').forEach(b => { b.innerHTML = I(playing ? 'pause' : 'play'); b.setAttribute('aria-label', playing ? 'Pause' : 'Play'); });
     $$('[data-toggle-id]').forEach(b => { b.innerHTML = I(playing && P.track?.id === b.dataset.toggleId ? 'pause' : 'play'); });
+    $$('[data-album-play]').forEach(b => { b.innerHTML = I(playing && albumIds.has(P.track?.id) ? 'pause' : 'play'); });
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
   }
 
@@ -554,12 +590,13 @@
 
   // ---------- Clicks ----------
   document.addEventListener('click', e => {
-    const el = e.target.closest('[data-share],[data-share-current],[data-toggle-id],[data-play-all],[data-shuffle],[data-repeat],[data-toggle],[data-next],[data-prev],[data-np-open],[data-np-close],[data-sheet-close],[data-sheet-action],[data-play-id],.song');
+    const el = e.target.closest('[data-share],[data-share-current],[data-toggle-id],[data-play-all],[data-shuffle],[data-repeat],[data-toggle],[data-next],[data-prev],[data-np-open],[data-np-close],[data-sheet-close],[data-sheet-action],[data-play-id],[data-album-play],.song');
     if (!el) return;
     const d = el.dataset;
     if ('share' in d) return openShare(byId.get(d.share));
     if ('shareCurrent' in d) return P.track && openShare(P.track);
     if ('toggleId' in d) { const s = byId.get(d.toggleId); return P.track === s ? togglePlay() : playSong(s.i); }
+    if ('albumPlay' in d) return albumIds.has(P.track?.id) ? togglePlay() : playSong(album.tracks[0].i);
     if ('playAll' in d) return playSong(P.shuffle ? null : 0);
     if ('shuffle' in d) return setShuffle(!P.shuffle);
     if ('repeat' in d) return cycleRepeat();
